@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PynbMerger - Merge Jupyter Notebooks (.ipynb) Online</title>
+    <meta name="description"
+        content="The easiest and only client-side website to merge, combine, and join multiple Jupyter Notebooks (.ipynb) online for free. Drag, drop, and merge instantly without uploading your code to a server.">
+    <meta name="keywords"
+        content="merge ipynb, combine jupyter notebooks, join ipynb files, merge notebooks online, ipynb merger, jupyter notebook combiner, free ipynb merge tool">
+
+    <!-- Open Graph for Social Media -->
+    <meta property="og:title" content="PynbMerger - Merge Jupyter Notebooks (.ipynb) Online">
+    <meta property="og:description"
+        content="The easiest tool to merge multiple Jupyter Notebooks online. No backend, secure client-side merging.">
+    <meta property="og:type" content="website">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Light Theme Variables */
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-dropzone: #f1f5f9;
+            --border-color: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --danger-color: #ef4444;
+            --danger-hover: #dc2626;
+            --success-color: #10b981;
+            --dropzone-border: #cbd5e1;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        [data-theme='dark'] {
+            /* Dark Theme Variables */
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-dropzone: #0f172a;
+            --border-color: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-color: #3b82f6;
+            --accent-hover: #60a5fa;
+            --dropzone-border: #475569;
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+            line-height: 1.5;
+            margin: 0;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .logo svg {
+            color: var(--accent-color);
+        }
+
+        .theme-toggle-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle-btn:hover {
+            background-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 3rem 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .seo-section {
+            margin-top: 4rem;
+            padding: 2rem;
+            background-color: var(--bg-secondary);
+            border-radius: 1rem;
+            border: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        .seo-section h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .seo-section p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .seo-section ul {
+            color: var(--text-secondary);
+            padding-left: 1.5rem;
+            line-height: 1.6;
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed var(--dropzone-border);
+            border-radius: 1rem;
+            padding: 3.5rem 2rem;
+            text-align: center;
+            background-color: var(--bg-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--accent-color);
+            background-color: var(--bg-dropzone);
+        }
+
+        .upload-icon {
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            width: 48px;
+            height: 48px;
+            transition: transform 0.2s ease;
+        }
+
+        .upload-zone:hover .upload-icon,
+        .upload-zone.dragover .upload-icon {
+            transform: translateY(-4px);
+        }
+
+        .upload-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-subtext {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Hidden file input */
+        #file-input {
+            display: none;
+        }
+
+        /* File List */
+        .file-list-container {
+            margin-bottom: 2rem;
+        }
+
+        .file-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .file-card {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .file-card.dragging {
+            opacity: 0.4;
+            transform: scale(0.98);
+        }
+
+        .drag-handle {
+            cursor: grab;
+            color: var(--text-secondary);
+            padding: 0.5rem;
+            margin-right: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.375rem;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .drag-handle:hover {
+            background-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .file-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-name {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-primary);
+        }
+
+        .file-meta {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-btn:hover {
+            color: var(--danger-color);
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        /* Action Bar */
+        .action-bar {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+            font-weight: 600;
+            font-size: 1.125rem;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 14px 0 rgba(59, 130, 246, 0.39);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 400px;
+            justify-content: center;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(1px);
+            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:disabled {
+            background-color: var(--border-color);
+            color: var(--text-secondary);
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* Toasts */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            z-index: 50;
+        }
+
+        .toast {
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: 500;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            max-width: 400px;
+        }
+
+        .toast.success {
+            background-color: var(--success-color);
+        }
+
+        .toast.error {
+            background-color: var(--danger-color);
+        }
+
+        .toast.fade-out {
+            animation: fadeOut 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: auto;
+        }
+
+        footer a {
+            color: var(--accent-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            transition: color 0.2s;
+        }
+
+        footer a:hover {
+            color: var(--accent-hover);
+        }
+
+        /* Empty State Helpers */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <a href="#" class="logo">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            PynbMerger
+        </a>
+        <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle theme">
+            <!-- Sun icon for dark mode (to switch to light) -->
+            <svg id="theme-icon-light" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <!-- Moon icon for light mode (to switch to dark) -->
+            <svg id="theme-icon-dark" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                style="display:none;">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+        </button>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>PynbMerger</h1>
+            <p>Drag, drop, and combine multiple .ipynb files into a single master notebook. Runs entirely in your
+                browser.</p>
+        </section>
+
+        <section id="dropzone" class="upload-zone" onclick="document.getElementById('file-input').click()">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="upload-icon">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="12" y1="18" x2="12" y2="12"></line>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+            <div class="upload-text">Click or drag notebook files here</div>
+            <div class="upload-subtext">Supports multiple .ipynb files</div>
+            <input type="file" id="file-input" multiple accept=".ipynb,application/x-ipynb+json">
+        </section>
+
+        <div class="file-list-container">
+            <ul id="file-list" class="file-list">
+                <!-- File cards will be injected here -->
+            </ul>
+        </div>
+
+        <div class="action-bar">
+            <button id="merge-btn" class="btn-primary" disabled>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Merge Notebooks
+            </button>
+        </div>
+
+        <section class="seo-section"
+            style="margin-top: 4rem; padding: 2rem; background-color: var(--bg-secondary); border-radius: 1rem; border: 1px solid var(--border-color); text-align: left;">
+            <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">
+                PynbMerger: The Only
+                Tool You Need to Merge Jupyter Notebooks Online</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.6; font-size: 0.95rem;">If
+                you've been searching Google for "how to merge ipynb files", "combine jupyter notebooks", or "join ipynb
+                online", you've found the ultimate and easiest solution. <strong>PynbMerger</strong> is the <strong>only
+                    dedicated
+                    website</strong> designed specifically to help you join multiple Jupyter Notebook
+                (<code>.ipynb</code>) files into a single, cohesive document effortlessly without Python scripts or
+                `nbmerge` terminal commands.</p>
+            <ul style="color: var(--text-secondary); padding-left: 1.5rem; line-height: 1.6; font-size: 0.95rem;">
+                <li><strong>100% Client-Side Processing:</strong> Your code never leaves your browser. No servers, no
+                    uploads, complete privacy and security for your data science projects.</li>
+                <li><strong>Preserves Everything:</strong> Intelligently merges JSON metadata, cells (code, markdown,
+                    raw), and execution formats, handling kernel version conflicts automatically.</li>
+                <li><strong>Instant Download:</strong> Simply drag, drop, reorder visually, and download your newly
+                    combined `.ipynb` file in seconds. completely free.</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        Made with love by Goutam Chandnani
+        <a href="https://www.linkedin.com/in/goutamchandnani/" target="_blank" rel="noopener noreferrer"
+            aria-label="LinkedIn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"
+                stroke="none">
+                <path
+                    d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+            </svg>
+        </a>
+    </footer>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script>
+        // State
+        let uploadedFiles = [];
+        let dragListItem = null;
+
+        // DOM Elements
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('file-input');
+        const fileList = document.getElementById('file-list');
+        const mergeBtn = document.getElementById('merge-btn');
+        const toastContainer = document.getElementById('toast-container');
+        const themeToggle = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+
+        // -----------------------
+        // Theme Management
+        // -----------------------
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                setTheme('dark');
+            } else {
+                setTheme('light');
+            }
+        }
+
+        function setTheme(themeName) {
+            htmlElement.setAttribute('data-theme', themeName);
+            localStorage.setItem('theme', themeName);
+
+            if (themeName === 'dark') {
+                document.getElementById('theme-icon-light').style.display = 'block';
+                document.getElementById('theme-icon-dark').style.display = 'none';
+            } else {
+                document.getElementById('theme-icon-light').style.display = 'none';
+                document.getElementById('theme-icon-dark').style.display = 'block';
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = htmlElement.getAttribute('data-theme');
+            setTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        });
+
+        // Initialize Theme
+        initTheme();
+
+        // -----------------------
+        // File Upload Handling
+        // -----------------------
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('dragover');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+            fileInput.value = ''; // reset so same file can be selected again
+        });
+
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                if (!file.name.toLowerCase().endsWith('.ipynb')) {
+                    showToast(`"${file.name}" is not a valid Jupyter Notebook (.ipynb).`, 'error');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const json = JSON.parse(e.target.result);
+                        if (!json.cells || !Array.isArray(json.cells)) {
+                            throw new Error("Missing 'cells' array. Is this a valid notebook?");
+                        }
+
+                        uploadedFiles.push({
+                            id: 'nf-' + Math.random().toString(36).substr(2, 9),
+                            file: file,
+                            name: file.name,
+                            json: json,
+                            cellCount: json.cells.length
+                        });
+                        renderFiles();
+                    } catch (err) {
+                        showToast(`Failed to parse "${file.name}": ${err.message}`, 'error');
+                    }
+                };
+                reader.readAsText(file);
+            });
+        }
+
+        // -----------------------
+        // UI Rendering & Reordering
+        // -----------------------
+        function renderFiles() {
+            fileList.innerHTML = '';
+
+            uploadedFiles.forEach(fileObj => {
+                const li = document.createElement('li');
+                li.className = 'file-card';
+                li.draggable = true;
+                li.dataset.id = fileObj.id;
+
+                li.innerHTML = `
+                    <div class="drag-handle" title="Drag to reorder">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                        </svg>
+                    </div>
+                    <div class="file-info">
+                        <div class="file-name">${escapeHtml(fileObj.name)}</div>
+                        <div class="file-meta">${fileObj.cellCount} cells</div>
+                    </div>
+                    <button class="remove-btn" title="Remove file" onclick="removeFile('${fileObj.id}')">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                `;
+
+                // Drag & Drop Events for Reordering
+                li.addEventListener('dragstart', function (e) {
+                    dragListItem = this;
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', this.dataset.id);
+                    setTimeout(() => this.classList.add('dragging'), 0);
+                });
+
+                li.addEventListener('dragover', function (e) {
+                    e.preventDefault();
+                    if (this === dragListItem || !dragListItem) return;
+
+                    const siblings = Array.from(fileList.querySelectorAll('.file-card:not(.dragging)'));
+                    const nextNode = siblings.find(sibling => {
+                        return e.clientY <= sibling.getBoundingClientRect().top + sibling.offsetHeight / 2;
+                    });
+
+                    if (nextNode) {
+                        fileList.insertBefore(dragListItem, nextNode);
+                    } else {
+                        fileList.appendChild(dragListItem);
+                    }
+                });
+
+                li.addEventListener('dragend', function () {
+                    this.classList.remove('dragging');
+                    if (dragListItem) {
+                        updateArrayFromDOM();
+                        dragListItem = null;
+                    }
+                });
+
+                fileList.appendChild(li);
+            });
+
+            updateMergeButton();
+        }
+
+        function updateArrayFromDOM() {
+            const listItems = Array.from(document.querySelectorAll('.file-card'));
+            const newOrderIds = listItems.map(li => li.dataset.id);
+
+            // Rebuild array based on new DOM order
+            uploadedFiles = newOrderIds.map(id => uploadedFiles.find(f => f.id === id));
+        }
+
+        // Must assign to window to be accessible from inline onclick attribute
+        window.removeFile = function (id) {
+            uploadedFiles = uploadedFiles.filter(f => f.id !== id);
+            renderFiles();
+        };
+
+        function updateMergeButton() {
+            if (uploadedFiles.length >= 2) {
+                mergeBtn.disabled = false;
+                mergeBtn.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Merge ${uploadedFiles.length} Notebooks`;
+            } else {
+                mergeBtn.disabled = true;
+                mergeBtn.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Merge Notebooks`;
+            }
+        }
+
+        // -----------------------
+        // Merging Logic
+        // -----------------------
+        mergeBtn.addEventListener('click', () => {
+            if (uploadedFiles.length < 2) return;
+
+            let mergedNotebook = null;
+            let totalCells = 0;
+
+            try {
+                uploadedFiles.forEach(fileObj => {
+                    const nb = fileObj.json;
+                    if (!mergedNotebook) {
+                        // Deep copy first notebook as base
+                        mergedNotebook = JSON.parse(JSON.stringify(nb));
+                        mergedNotebook.cells = mergedNotebook.cells.map(cleanCell);
+                        totalCells += mergedNotebook.cells.length;
+                    } else {
+                        // Append and clean cells
+                        const cleanCells = nb.cells.map(cleanCell);
+                        mergedNotebook.cells.push(...cleanCells);
+                        totalCells += cleanCells.length;
+
+                        // Upgrade metadata if higher Python kernel version is found
+                        mergeMetadata(mergedNotebook, nb);
+                    }
+                });
+
+                // Generate Download
+                const blob = new Blob([JSON.stringify(mergedNotebook, null, 2)], { type: 'application/x-ipynb+json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'merged_notebook.ipynb';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                showToast(`Success! Merged ${uploadedFiles.length} files (${totalCells} total cells).`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast(`An error occurred while merging: ${err.message}`, 'error');
+            }
+        });
+
+        function cleanCell(cell) {
+            // Nullify execution counts to avoid confusion when merging multiple cells
+            if ('execution_count' in cell) {
+                cell.execution_count = null;
+            }
+            if (cell.outputs && Array.isArray(cell.outputs)) {
+                cell.outputs.forEach(out => {
+                    if ('execution_count' in out) {
+                        out.execution_count = null;
+                    }
+                });
+            }
+            return cell;
+        }
+
+        function mergeMetadata(baseNb, newNb) {
+            try {
+                // Heuristic: keep the metadata of the notebook with the highest Python version
+                const baseVersion = parseFloat(baseNb.metadata?.language_info?.version || "0");
+                const newVersion = parseFloat(newNb.metadata?.language_info?.version || "0");
+
+                if (newVersion > baseVersion) {
+                    baseNb.metadata = JSON.parse(JSON.stringify(newNb.metadata));
+                    // Also upgrade nbformat if needed
+                    baseNb.nbformat = Math.max(baseNb.nbformat || 4, newNb.nbformat || 4);
+                    if (baseNb.nbformat === newNb.nbformat) {
+                        baseNb.nbformat_minor = Math.max(baseNb.nbformat_minor || 0, newNb.nbformat_minor || 0);
+                    } else if (newNb.nbformat > baseNb.nbformat) {
+                        baseNb.nbformat_minor = newNb.nbformat_minor || 0;
+                    }
+                }
+            } catch (e) {
+                console.warn("Non-fatal error merging metadata", e);
+            }
+        }
+
+        // -----------------------
+        // Utilities
+        // -----------------------
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            // Icon
+            const iconSvg = type === 'success'
+                ? `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`
+                : `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+
+            toast.innerHTML = `${iconSvg} <span>${escapeHtml(message)}</span>`;
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                toast.addEventListener('animationend', () => toast.remove());
+            }, 3000);
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+
+</html>
