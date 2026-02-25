@@ -4,7 +4,8 @@
 
 **PynbMerger** is the ultimate, minimalist web application designed to seamlessly combine multiple `.ipynb` files into a single master notebook. It runs 100% in your browser, ensuring complete privacy, blazing-fast performance, and zero server uploads.
 
-🌐 **Try it now (Local):** Just open `index.html` in any modern web browser!
+🌐 **Try it now (Live):** [https://pynbmerger.netlify.app/](https://pynbmerger.netlify.app/)
+(Or just open `index.html` locally in any modern web browser!)
 
 ---
 
